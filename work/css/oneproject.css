@@ -1,0 +1,1001 @@
+/* ==========================================================================
+   Chapter 02 — One Project (Slides 07–08)
+   Slide 07: Slower, Gentler Cover & Grid Hover + Show/Hide Layout (panels-top-left)
+   Slide 08: One Project Color Palette System + Locked-Height 5-Chart Roboto Card
+   ========================================================================== */
+
+/* 1. Slide 07 — Covers, 3x3 Gallery & Single-Page Reader */
+
+.dw-op-covers-stage {
+  min-height: 100cqh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(18px, 3.5cqh, 36px) clamp(16px, 4vw, 60px);
+}
+
+.dw-op-covers {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(18px, 2.3vw, 42px);
+  width: min(83vw, 152cqh, 1340px);
+  align-items: center;
+}
+
+.dw-op-paper {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 612 / 792;
+  overflow: hidden;
+  border-radius: var(--card-radius);
+  background-color: #FFFFFF;
+  box-shadow: var(--card-shadow);
+  /* Keep the hover lift and the pointer tilt independent. */
+  transform: perspective(1500px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+    translateY(var(--paper-lift, 0)) scale(var(--paper-scale, 1));
+  transition: transform 310ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 310ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.dw-op-paper img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (hover: hover) {
+  .dw-op-cover-btn:hover {
+    --paper-lift: -3px;
+    --paper-scale: 1.009;
+  }
+  .dw-op-thumb-btn:hover {
+    --paper-lift: -1.5px;
+    --paper-scale: 1.006;
+  }
+}
+
+.dw-op-paper:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+  --paper-lift: -2px;
+  --paper-scale: 1.007;
+}
+
+/* Full-Screen 3x3 Sample Grid & Inset Single-Page Reader */
+.dw-op-gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 10px clamp(14px, 3vw, 48px) 18px;
+  background: var(--ground);
+  min-height: 100%;
+  width: 100%;
+  animation: dwReveal 160ms ease;
+}
+
+.dw-op-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 22px;
+}
+
+.dw-op-tools button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font: 500 13.5px/1.15 var(--font-sans);
+  letter-spacing: -0.012em;
+  color: var(--ink);
+}
+
+.dw-op-tools button:hover,
+.dw-op-tools button[aria-pressed="true"] {
+  background-color: var(--hover-bg);
+}
+
+.dw-op-samples {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  width: min(100%, max(248px, calc((100cqh - 106px) * 0.7727 + 24px)));
+  margin: auto;
+  animation: dwReveal 160ms ease;
+}
+
+.dw-op-reader {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) min(100%, max(270px, calc((100cqh - 84px) * 0.7727))) minmax(0, 1fr);
+  justify-items: center;
+  align-items: center;
+  margin: auto;
+  outline: none;
+  animation: dwReveal 160ms ease;
+}
+
+.dw-op-page {
+  grid-area: 1 / 2;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 612 / 792;
+  background: #FFFFFF;
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+}
+
+.dw-op-page img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.dw-op-guides {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.dw-op-guides[hidden] { display: none; }
+
+.dw-op-step {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 44px;
+  color: var(--ink);
+}
+
+.dw-op-step svg {
+  transition: opacity 150ms ease;
+}
+
+.dw-op-prev { grid-area: 1 / 1; }
+.dw-op-next { grid-area: 1 / 3; }
+
+@media (hover: hover) and (min-aspect-ratio: 1/1) {
+  .dw-op-step:not(:hover, :focus-visible) svg {
+    opacity: 0.16;
+  }
+}
+
+@media (max-width: 680px) and (orientation: portrait) {
+  .dw-op-covers-stage {
+    --op-spacing: clamp(10px, 2.3cqh, 20px);
+    padding-block: var(--op-spacing);
+  }
+  .dw-op-covers {
+    grid-template-columns: 1fr;
+    width: min(74vw, 330px, (100cqh - 4 * var(--op-spacing)) * 17 / 66);
+    gap: var(--op-spacing);
+  }
+  .dw-op-tools { gap: 0 clamp(6px, 2vw, 14px); }
+  .dw-op-tools button {
+    padding: 4px 1px;
+    gap: 4px;
+    font-size: clamp(10.5px, 3.25vw, 13px);
+    min-height: 44px;
+  }
+  .dw-op-tools svg { width: 14px; height: 14px; }
+  .dw-op-samples { gap: 8px; width: min(100%, max(170px, calc((100cqh - 102px) * .7727 + 16px))); }
+  .dw-op-reader {
+    grid-template-columns: 1fr 1fr;
+    max-width: min(100%, max(170px, calc((100cqh - 132px) * 0.7727)));
+  }
+  .dw-op-page { grid-area: 1 / 1 / 2 / 3; }
+  .dw-op-prev { grid-area: 2 / 1; height: 44px; }
+  .dw-op-next { grid-area: 2 / 2; height: 44px; }
+}
+
+@media (max-height: 560px) and (orientation: landscape) {
+  .dw-op-gallery { padding-block: 8px; gap: 6px; }
+  .dw-op-samples {
+    width: min(100%, max(106px, calc((100cqh - 76px) * .7727 + 16px)));
+    gap: 8px;
+  }
+  .dw-op-reader {
+    grid-template-columns: 1fr min(100%, max(99px, calc((100cqh - 60px) * .7727))) 1fr;
+  }
+}
+
+/* 2. Slide 08 — One Project Color Palette System + Fixed-Height 5-Chart Roboto Card */
+
+.dw-op-exhibits {
+  min-height: 100%;
+  padding: clamp(14px, 3cqh, 34px) clamp(14px, 3.2vw, 52px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dw-op-pair {
+  display: grid;
+  grid-template-columns: minmax(228px, 1.05fr) minmax(0, 2.95fr);
+  gap: clamp(12px, 1.5vw, 22px);
+  width: min(86vw, 146cqh, 1280px);
+  align-items: stretch;
+}
+
+/* Left Card — SF Pro System Palette Picker + Integrated Explanation */
+.dw-op-palette {
+  --ink: #111;
+  --ink-muted: #57575d;
+  --focus-ring: #005dc7;
+  color-scheme: light;
+  padding: clamp(16px, 1.9vw, 28px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(12px, 2cqh, 20px);
+  background-color: #fff;
+}
+
+.dw-op-palette-head {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.dw-op-palette-head h2 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 15.5px;
+  font-weight: 590;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.dw-op-palette-desc {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 12.75px;
+  line-height: 1.38;
+  color: var(--ink-muted);
+}
+
+.dw-op-scheme-list {
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+  gap: clamp(8px, 1.35cqh, 15px);
+  flex: 1;
+}
+
+.dw-op-scheme-btn {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 100%;
+  text-align: left;
+  color: var(--ink-muted);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.dw-op-scheme-btn:hover,
+.dw-op-scheme-btn[aria-pressed="true"] {
+  color: var(--ink);
+}
+
+.dw-op-scheme-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+}
+
+.dw-op-scheme-top .dw-lucide {
+  opacity: 0;
+  width: 14px;
+  height: 14px;
+}
+
+.dw-op-scheme-btn[aria-pressed="true"] .dw-scheme-check .dw-lucide {
+  opacity: 1;
+}
+
+/* Richer 5-band Sense color bar (Primary, Secondary, Tertiary, Accent sliver, Tint sliver) */
+.dw-op-swatches {
+  display: grid;
+  grid-template-columns: 3.4fr 2.1fr 1.15fr 0.75fr 0.6fr;
+  width: 100%;
+  height: clamp(19px, 3cqh, 30px);
+  border-radius: 2.5px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 0.5px rgba(128, 128, 128, 0.24);
+  transition: transform 140ms ease;
+}
+
+.dw-op-scheme-btn:hover .dw-op-swatches {
+  transform: scaleY(1.08);
+}
+
+/* The paper tint follows the selected palette and chart. */
+.dw-op-exhibit {
+  --op-track: color-mix(in srgb, var(--op-tint) 91%, var(--op-a));
+  --focus-ring: #005dc7;
+  background-color: var(--op-tint);
+  background-color: color-mix(in srgb, var(--op-tint) var(--op-wash), white);
+  transition-duration: 280ms, 460ms, 150ms;
+  color: #142426;
+  color-scheme: light;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  container-type: inline-size;
+  min-width: 0;
+}
+
+/* All charts reserve the same space, including the inactive ones. */
+.dw-op-chart-stack {
+  flex: 1;
+  display: grid;
+  padding: clamp(18px, 4.2cqw, 36px) clamp(18px, 4.6cqw, 42px) clamp(10px, 2cqw, 18px);
+  font-family: "Roboto", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.dw-op-graphic {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: clamp(10px, 2cqw, 18px);
+  min-width: 0;
+}
+
+.dw-op-graphic[aria-hidden="true"] {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+@keyframes dwOpTypeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.dw-op-graphic[aria-hidden="false"] .dw-op-report-head {
+  animation: dwOpTypeIn 460ms cubic-bezier(.2,.75,.35,1) both;
+}
+
+.dw-op-graphic[aria-hidden="false"] .dw-op-report-excerpt {
+  animation: dwOpTypeIn 420ms 65ms cubic-bezier(.2,.75,.35,1) both;
+}
+
+/* One Project Editorial Report Header + Real Report Excerpt (100% Roboto & Roboto Serif) */
+.dw-op-report-head {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  border-bottom: 1px solid #E5E8E8;
+  padding-bottom: clamp(10px, 1.8cqw, 15px);
+}
+
+.dw-op-report-kicker {
+  font-family: "Roboto", sans-serif;
+  font-size: clamp(11px, 1.45cqw, 12.5px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: color-mix(in srgb, var(--op-a) 58%, #142426);
+}
+
+.dw-op-report-head h2 {
+  margin: 0;
+  font-family: "Roboto Serif", Georgia, serif;
+  font-weight: 400;
+  font-size: clamp(20px, 3.6cqw, 34px);
+  line-height: 1.12;
+  letter-spacing: -0.035em;
+  color: #142426;
+  text-wrap: balance;
+}
+
+.dw-op-report-excerpt {
+  margin: 2px 0 0;
+  font-family: "Roboto", sans-serif;
+  font-size: clamp(12.5px, 1.65cqw, 14.75px);
+  line-height: 1.44;
+  color: #465456;
+  max-width: 68ch;
+}
+
+.dw-op-plot {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 224px;
+  font-family: "Roboto", sans-serif;
+}
+
+/* Chart 1 — Horizontal Bullet Bars + Thin Plain Black (#142426) Threshold Lines (Zero Halo!) */
+.dw-op-bullets {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(18px, 3.2cqw, 28px);
+}
+
+.dw-op-bullet-row {
+  padding-bottom: 18px;
+}
+
+.dw-op-bullet-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+  font-size: clamp(13px, 1.75cqw, 15.5px);
+  font-weight: 500;
+  color: #142426;
+}
+
+.dw-op-bullet-sub {
+  font-size: clamp(12px, 1.5cqw, 13.5px);
+  font-weight: 400;
+  color: #5C686A;
+}
+
+.dw-op-bullet-track {
+  position: relative;
+  height: clamp(42px, 6.8cqw, 64px);
+  background: var(--op-track);
+  border-radius: 2px;
+  overflow: visible;
+}
+
+.dw-op-bullet-fill {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  background: var(--op-a);
+  color: var(--op-fg-a);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.dw-op-bullet-fill .dw-op-big-num {
+  padding-left: 12px;
+  opacity: clamp(0, (var(--op-growth) - .38) * 9, 1);
+}
+
+.dw-op-bullet-fill.is-secondary {
+  background: var(--op-b);
+  color: var(--op-fg-b);
+}
+
+.dw-op-big-num {
+  font-family: "Roboto", sans-serif;
+  font-weight: 700;
+  font-size: clamp(19px, 3.3cqw, 30px);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* Plain 1.5px neutral black benchmark line — ZERO outline, ZERO palette tint! */
+.dw-op-target-line {
+  position: absolute;
+  top: -5px;
+  bottom: -6px;
+  width: 1.5px;
+  background-color: #142426;
+  box-shadow: none !important;
+  outline: none !important;
+  transform: translateX(-50%);
+}
+
+.dw-op-target-line span {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: "Roboto", sans-serif;
+  font-size: clamp(11.5px, 1.45cqw, 13px);
+  font-weight: 500;
+  color: #142426;
+  white-space: nowrap;
+  opacity: clamp(0, (var(--op-growth) - .26) * 10, 1);
+}
+
+/* Chart 2 — SVG Pie / Donut Chart (Horizon Fund Pool Composition) */
+.dw-op-pie-layout {
+  display: grid;
+  grid-template-columns: minmax(150px, 215px) 1fr;
+  gap: clamp(16px, 3.6cqw, 34px);
+  align-items: center;
+}
+
+.dw-op-pie-svg {
+  width: 100%;
+  max-width: 205px;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  overflow: visible;
+}
+
+.dw-op-pie-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dw-op-pie-total {
+  font-family: "Roboto", sans-serif;
+  font-size: clamp(13px, 1.65cqw, 15px);
+  color: #5C686A;
+}
+
+.dw-op-pie-total strong {
+  display: block;
+  font-size: clamp(24px, 3.8cqw, 36px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: #142426;
+  line-height: 1.05;
+}
+
+.dw-op-legend-item {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: baseline;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #ECEFEF;
+  font-size: clamp(12.5px, 1.6cqw, 14.5px);
+}
+
+.dw-op-legend-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 2px;
+  align-self: center;
+}
+
+.dw-op-legend-val {
+  font-weight: 700;
+  color: #142426;
+  text-align: right;
+}
+
+/* Chart 3 — Vertical Bar + Ascending Two-Point Trend Line (Porto Alegre 75% -> 98%) */
+.dw-op-linechart-wrap {
+  width: 100%;
+}
+
+.dw-op-linechart-svg {
+  width: 100%;
+  height: auto;
+  max-height: 235px;
+  overflow: visible;
+  font-family: "Roboto", sans-serif;
+}
+
+.dw-op-linechart-svg [data-c2-delta],
+.dw-op-linechart-svg [data-c2-delta] + text {
+  opacity: clamp(0, (var(--op-growth) - .52) * 5, 1);
+}
+
+/* Chart 4 — Vertical Comparison Columns ($1.65M+ Requested vs $400K Available, 11 Orgs Funded) */
+.dw-op-cols-wrap {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(14px, 3cqw, 28px);
+  align-items: end;
+  min-height: 210px;
+  padding-top: 12px;
+}
+
+.dw-op-col-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.dw-op-col-bar-stage {
+  height: 168px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background: var(--op-track);
+  border-radius: 2px;
+  overflow: hidden;
+  position: relative;
+}
+
+.dw-op-col-fill {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--op-a);
+  color: var(--op-fg-a);
+}
+
+.dw-op-col-fill > * {
+  flex-shrink: 0;
+  margin-left: 14px;
+}
+.dw-op-col-fill > :first-child { margin-top: 9px; }
+
+.dw-op-col-stack {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.dw-op-col-caption {
+  margin-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: clamp(12.5px, 1.65cqw, 14.5px);
+  color: #142426;
+}
+
+.dw-op-col-caption small {
+  color: #5C686A;
+  font-size: 0.88em;
+}
+
+/* Chart 5 — Paired 100-Cell Unit Grids (1% Grantmaking vs 15% City Population, Separate Denominators) */
+.dw-op-waffle-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(14px, 3cqw, 28px);
+  align-items: start;
+}
+
+.dw-op-waffle-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.dw-op-waffle-stat {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.dw-op-waffle-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 3px;
+  width: min(100%, 195px);
+}
+
+.dw-op-waffle-cell {
+  aspect-ratio: 1 / 1;
+  border-radius: 1.5px;
+  background: #e0e5e5;
+}
+
+[data-c4-grid-a] .dw-op-waffle-cell:first-child,
+[data-c4-grid-b] .dw-op-waffle-cell:nth-child(-n+15) {
+  --op-cell-progress: clamp(0, var(--op-growth) * var(--total) - var(--cell), 1);
+  background: color-mix(in srgb, var(--op-cell-color) calc(var(--op-cell-progress) * 100%), #e0e5e5);
+}
+
+[data-c4-grid-a] { --total: 1; --op-cell-color: var(--op-a); }
+[data-c4-grid-b] { --total: 15; --op-cell-color: var(--op-b); }
+[data-c4-grid-b] .dw-op-waffle-cell:nth-child(n+11) { --op-cell-color: var(--op-c); }
+
+.dw-op-waffle-stat .dw-op-big-num {
+  color: color-mix(in srgb, var(--op-a) 68%, #142426);
+  min-width: 1.6em;
+}
+
+.dw-op-waffle-stat [data-c4-num-b] {
+  color: color-mix(in srgb, var(--op-b) 68%, #142426);
+  min-width: 2.2em;
+}
+
+.dw-op-waffle-denom {
+  font-size: clamp(11.5px, 1.48cqw, 13px);
+  line-height: 1.35;
+  color: #4D5B5D;
+}
+
+/* Bottom Chart Switcher — Strictly SF Pro (--font-sans) */
+.dw-op-tabs-bar {
+  display: flex;
+  justify-content: center;
+  padding: 6px 14px clamp(12px, 2.4cqw, 20px);
+}
+
+.dw-op-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 7px;
+  background: #EEEEF1;
+  color: #56565C;
+  font-family: var(--font-sans) !important;
+}
+
+.dw-op-tabs button {
+  min-height: 29px;
+  padding: 5px clamp(8px, 1.5cqw, 13px);
+  border-radius: 5px;
+  font-family: var(--font-sans) !important;
+  font-size: 12.75px;
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  color: inherit;
+}
+
+.dw-op-tabs button:hover {
+  color: #111111;
+}
+
+.dw-op-tabs button[aria-pressed="true"] {
+  background: #FFFFFF;
+  color: #111111;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+@media (max-width: 860px) and (min-height: 691px), (max-width: 680px) and (orientation:portrait) {
+  .dw-op-exhibits { padding: 12px clamp(12px, 3vw, 22px); }
+  .dw-op-pair {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(100%, 720px);
+  }
+  .dw-op-palette { padding: 14px 16px; gap: 10px; }
+  .dw-op-palette-head { gap: 4px; }
+  .dw-op-scheme-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    gap: 8px 14px;
+  }
+  .dw-op-scheme-btn { gap: 4px; }
+  .dw-op-swatches { height: 20px; }
+}
+
+@media (max-width: 540px) and (orientation:portrait) {
+  .dw-op-scheme-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dw-op-scheme-btn { font-size: 12px; }
+  .dw-op-exhibit { min-height: min(60cqh, 522px); }
+}
+
+/* Use card width for type and labels, including tablets with two cards side by side. */
+@container (max-width: 614px) {
+  .dw-op-report-kicker { font-size: 10px; }
+  .dw-op-chart-stack { padding: 17px 4.4cqw 12px; }
+  .dw-op-report-head { gap: 4px; padding-bottom: 9px; }
+  .dw-op-report-excerpt { line-height: 1.32; }
+  .dw-op-pie-layout { grid-template-columns: 34% minmax(0, 1fr); gap: 8px; }
+  .dw-op-pie-legend { gap: 8px; }
+  .dw-op-legend-item { grid-template-columns: 11px 1fr auto; font-size: 12px; gap: 7px; }
+  .dw-op-legend-val { max-width: 10em; }
+  .dw-op-legend-dot { width: 9px; height: 9px; }
+  .dw-op-waffle-grid { gap: 2px; width: min(100%, 173px); }
+  .dw-op-waffle-stat { gap: 4px; min-height: 26px; }
+  .dw-op-waffle-stat > span { font-size: 12px !important; }
+  .dw-op-tabs button { font-size: 12px; padding-inline: 8px; }
+  .dw-op-tabs-bar { padding: 4px 7px 12px; }
+  .dw-op-linechart-svg text { font-size: 16px; }
+  .dw-op-linechart-svg [font-weight="700"] { font-size: 23px; }
+}
+
+@container (max-width: 485px) {
+  .dw-op-pie-layout {
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .dw-op-pie-legend { display: contents; }
+  .dw-op-pie-svg { max-width: clamp(110px, 32cqw, 146px); }
+  .dw-op-pie-total { font-size: 12px; }
+  .dw-op-pie-total strong { margin-top: 3px; }
+  .dw-op-legend-item { grid-column: 1 / -1; padding-top: 5px; border-color: #14242616; }
+  .dw-op-legend-val { max-width: none; }
+  .dw-op-bullet-meta { flex-direction: column; }
+  .dw-op-col-caption { flex-direction: column; gap: 3px; }
+  .dw-op-waffle-stat { align-items: center; min-height: 32px; }
+  .dw-op-waffle-stat span { line-height: 1.18; }
+  .dw-op-tabs button {
+    padding-inline: clamp(3px, 1.1cqw, 5px);
+    font-size: clamp(11px, 2.95cqw, 12px);
+    min-height: 35px;
+  }
+  .dw-op-tabs { gap: 0; flex-wrap: nowrap; }
+  .dw-op-linechart-svg text { font-size: 19px; }
+  .dw-op-linechart-svg [font-weight="700"] { font-size: 25px; }
+  .dw-op-linechart-svg [text-anchor="end"] { font-size: 17px; }
+}
+
+/* Compact palettes always expose every pairing, with the check over the selected swatch. */
+@media (max-height: 875px) and (max-width: 860px), (orientation: landscape) and (max-height: 590px) {
+  .dw-op-palette { padding: 12px; gap: 8px; }
+  .dw-op-palette-head { gap: 4px; }
+  .dw-op-palette-desc { line-height: 1.26; font-size: 12px; }
+  .dw-op-scheme-list { grid-template-columns: repeat(6, minmax(0,1fr)); grid-template-rows: 40px; gap: 6px; }
+  .dw-op-scheme-btn { position: relative; }
+  .dw-op-scheme-top { position: absolute; justify-content: center; width: 42.5%; z-index: 1; }
+  .dw-op-scheme-top > span:first-child { display:none; }
+  .dw-op-scheme-btn[aria-pressed="true"] { color: white; }
+  .dw-op-scheme-btn:is(:first-child,:nth-child(4))[aria-pressed="true"] { color: #142426; }
+  .dw-op-swatches { height: 100%; }
+}
+
+@media (orientation: landscape) and (max-height: 690px) {
+  .dw-op-exhibits { padding: 9px clamp(10px, 2.4cqw, 28px); }
+  .dw-op-pair {
+    width: min(100%, 1130px);
+    grid-template-columns: minmax(144px, 1fr) minmax(0, 3fr);
+    gap: clamp(8px, 1.6cqw, 16px);
+  }
+  .dw-op-palette { padding: clamp(10px, 1.7cqw, 18px); }
+  .dw-op-scheme-list { grid-template-columns: 1fr; grid-template-rows: repeat(6,1fr); }
+}
+
+@media (orientation: landscape) and (max-height: 590px) {
+  .dw-op-exhibit { min-height: min(93cqh, 474px); }
+  .dw-op-palette h2 { font-size: 14px; }
+  .dw-op-scheme-list { gap: 5px; }
+  .dw-op-chart-stack { padding: 12px 3.7cqw 8px; }
+  .dw-op-graphic { gap: 8px; }
+  .dw-op-plot { min-height: 128px; }
+  .dw-op-report-head { gap: 3px; padding-bottom: 6px; }
+  .dw-op-report-head h2 { font-size: 18px; }
+  .dw-op-report-kicker { font-size: 10px; }
+  .dw-op-report-excerpt { font-size: 12px; margin: 0; line-height: 1.24; max-width: 90ch; }
+  .dw-op-bullets { gap: 12px; }
+  .dw-op-bullet-track { height: clamp(26px, 9cqh, 42px); }
+  .dw-op-bullet-row { padding-bottom: 16px; }
+  .dw-op-bullet-meta { flex-direction: row; margin-bottom: 4px; font-size: 12px; }
+  .dw-op-bullet-sub,.dw-op-target-line span { font-size: 11px; }
+  .dw-op-pie-layout { grid-template-columns: 34% minmax(0, 1fr); gap: 8px; }
+  .dw-op-pie-legend { display: flex; gap: 6px; }
+  .dw-op-pie-total { font-size: 12px; }
+  .dw-op-pie-total strong { font-size: 21px; margin: 0; }
+  .dw-op-legend-item { font-size: 11px; gap: 6px; padding-top: 4px; }
+  .dw-op-linechart-svg,.dw-op-pie-svg { max-height: min(46cqh, 216px); }
+  .dw-op-cols-wrap { min-height: 110px; padding: 0; }
+  .dw-op-col-bar-stage { height: min(36cqh, 152px); }
+  .dw-op-col-caption { flex-direction: row; gap: 5px; font-size: 12px; }
+  .dw-op-waffle-grid { gap: 1.5px; width: min(32cqh, 145px); }
+  .dw-op-waffle-stat { min-height: 20px; }
+  .dw-op-waffle-card { gap: 5px; }
+  .dw-op-waffle-denom { font-size: 11px; line-height: 1.16; }
+  .dw-op-big-num { font-size: 17px; }
+  .dw-op-tabs-bar { padding: 4px 6px 8px; }
+  .dw-op-tabs button { min-height: 26px; padding-block: 4px; }
+}
+
+@media (orientation: portrait) and (max-height: 865px) and (max-width: 540px) {
+  .dw-op-palette { padding: 12px 14px; }
+  .dw-op-exhibits { padding-block: 8px; }
+  .dw-op-waffle-grid { width: min(100%, 141px); }
+}
+
+@media (orientation: portrait) and (max-height: 758px) {
+  .dw-op-pair { gap: 8px; }
+  .dw-op-chart-stack { padding: 12px 4cqw 8px; }
+  .dw-op-graphic { gap: 8px; }
+  .dw-op-plot { min-height: 154px; }
+  .dw-op-report-head { gap: 3px; padding-bottom: 6px; }
+  .dw-op-report-head h2 { font-size: 18px; }
+  .dw-op-report-kicker { font-size: 9.5px; }
+  .dw-op-report-excerpt { font-size: 12px; margin: 0; line-height: 1.28; }
+  .dw-op-bullets { gap: 12px; }
+  .dw-op-bullet-track { height: 32px; }
+  .dw-op-bullet-row { padding-bottom: 16px; }
+  .dw-op-bullet-meta { margin-bottom: 4px; }
+  .dw-op-bullet-sub { font-size: 11px; }
+  .dw-op-legend-item { padding-top: 4px; font-size: 11.5px; }
+  .dw-op-pie-svg { max-width: 93px; }
+  .dw-op-pie-layout { gap: 4px; }
+  .dw-op-cols-wrap { min-height: 154px; padding-top: 0; }
+  .dw-op-col-bar-stage { height: 129px; }
+  .dw-op-col-caption { gap: 1px; margin-top: 5px; }
+  .dw-op-waffle-grid { width: min(100%, 112px); }
+  .dw-op-waffle-card { gap: 4px; }
+  .dw-op-waffle-denom { font-size: 11px; line-height: 1.18; }
+  .dw-op-tabs-bar { padding: 3px 5px 9px; }
+}
+
+@media (orientation:portrait) and (max-height:696px),
+       (orientation:landscape) and (max-height:409px) {
+  .dw-op-exhibits { padding: 5px 10px; }
+  .dw-op-pair { gap: 6px; }
+  .dw-op-palette { padding: 8px 10px; gap: 5px; }
+  .dw-op-palette-head { gap: 2px; }
+  .dw-op-palette h2 { font-size: 14px; }
+  .dw-op-palette-desc { font-size: 11px; line-height: 1.2; }
+  .dw-op-scheme-list { gap: 4px; }
+  .dw-op-chart-stack { padding: 8px 12px 5px; }
+  .dw-op-graphic { gap: 5px; }
+  .dw-op-report-head { gap: 2px; padding-bottom: 4px; }
+  .dw-op-report-head h2 { font-size: 16px; }
+  .dw-op-report-kicker { font-size: 9px; letter-spacing: .03em; }
+  .dw-op-report-excerpt { font-size: 11.5px; line-height: 1.15; }
+  .dw-op-plot,.dw-op-cols-wrap { min-height: 0; }
+  .dw-op-legend-item { line-height: 1.15; gap: 4px; padding-top: 2px; }
+  .dw-op-waffle-stat span { font-size: 11px !important; }
+  .dw-op-waffle-grid { width: min(100%, 87px); }
+  .dw-op-waffle-denom { font-size: 10.5px; }
+  .dw-op-tabs button { font-size: 10.5px; line-height: 1.06; padding: 3px; min-height: 24px; }
+  .dw-op-tabs-bar { padding: 3px 5px 6px; }
+  .dw-op-bullet-row { padding-bottom: 14px; }
+  .dw-op-bullet-track { height: 24px; }
+  .dw-op-big-num { font-size: 16px; }
+}
+@media (orientation:portrait) and (max-height:696px) {
+  .dw-op-scheme-list { grid-template-rows: 32px; }
+  .dw-op-pie-svg { max-width: 78px; }
+  .dw-op-bullets { gap: 8px; }
+  .dw-op-col-bar-stage { height: 108px; }
+}
+@media (orientation:landscape) and (max-height:409px) {
+  .dw-op-pair { width: min(100%, 930px); grid-template-columns: minmax(126px, 1fr) minmax(0, 3fr); }
+  .dw-op-chart-stack { padding-block: 6px 2px; }
+  .dw-op-report-head h2 { font-size: 15px; }
+  .dw-op-report-excerpt { font-size: 10.5px; }
+  .dw-op-waffle-grid { width: min(24cqh, 85px); }
+  .dw-op-waffle-card,.dw-op-pie-legend { gap: 3px; }
+  .dw-op-legend-item { font-size: 10.5px; }
+  .dw-op-pie-total strong { font-size: 18px; }
+  .dw-op-pie-total { font-size: 11px; }
+  .dw-op-bullets { gap: 7px; }
+  .dw-op-bullet-meta { font-size: 11px; margin-bottom: 2px; }
+  .dw-op-target-line { top: -2px; bottom: -3px; }
+  .dw-op-target-line span { top: 100%; }
+  .dw-op-linechart-svg,.dw-op-pie-svg { max-height: 43cqh; }
+  .dw-op-col-bar-stage { height: 30cqh; }
+}
+@media (orientation:landscape) and (max-height:347px) {
+  .dw-op-exhibits { padding-block: 4px; }
+  .dw-op-pair { grid-template-columns: 100px minmax(0, 1fr); }
+  .dw-op-chart-stack { padding-inline: 8px; }
+  .dw-op-graphic { display: grid; grid-template-columns: 46% minmax(0, 1fr); gap: 12px; align-items: center; }
+  .dw-op-report-head { border: 0; padding: 0; }
+  .dw-op-report-head h2 { font-size: 13px; }
+  .dw-op-pie-layout { grid-template-columns: 34% auto; gap: 4px; }
+  .dw-op-pie-svg { max-height: 46px; }
+  .dw-op-pie-legend { display: contents; }
+  .dw-op-legend-item { grid-column: 1 / -1; gap: 2px; }
+  .dw-op-legend-val { max-width: 8em; }
+  .dw-op-bullet-meta { flex-direction: column; line-height: 1.08; }
+  .dw-op-bullet-track { height: 18px; }
+  .dw-op-waffle-pair { gap: 6px; }
+  .dw-op-waffle-stat { min-height: 27px; line-height: 1.1; }
+  .dw-op-waffle-stat strong.dw-op-big-num { min-width: 0; }
+  .dw-op-waffle-grid { width: 43px; }
+  .dw-op-tabs-bar { padding-block: 3px; }
+  .dw-op-tabs button { padding-inline: 8px; }
+  .dw-op-col-caption { flex-direction: column; margin-top: 3px; gap: 2px; font-size: 11px; }
+}
+
+/* On the shortest screens the caption already explains the palette. */
+@media (orientation:portrait) and (max-height:620px),
+       (orientation:landscape) and (max-height:347px) {
+  .dw-op-palette-desc { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .dw-op-palette h2 { font-size: 12px; text-wrap: wrap; }
+}
+@media (orientation:portrait) and (max-height:620px) {
+  .dw-op-palette { display: grid; grid-template-columns: 110px 1fr; align-items: center; padding: 6px 8px; }
+  .dw-op-scheme-list { gap: 3px; }
+}

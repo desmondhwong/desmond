@@ -1,0 +1,669 @@
+/* ==========================================================================
+   Chapter 01 — Tangerine (Slides 02–06)
+   ========================================================================== */
+
+.dw-tg-stage {
+  --tg-width: var(--ref-card-width);
+  --tg-display: "Tangerine Display", sans-serif;
+  --tg-digital: "Tangerine Digital", sans-serif;
+  --tg-orange: #F26522;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: clamp(12px, 2.8cqh, 28px) clamp(14px, 3.4vw, 56px);
+  font-synthesis: none;
+}
+
+.dw-tg-stage img {
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Shared 16:9 Reference Plate for Slides 02, 03, 04 with Exact Matching Margin */
+.dw-tg-plate {
+  --tg-inset: 3.6cqw;
+  position: relative;
+  width: var(--tg-width);
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+/* Slide 02 — Billboard */
+.dw-tg-billboard {
+  background: #0B0B0D;
+}
+
+.dw-tg-billboard img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Slides 03 and 04 keep the artwork on white in either theme. */
+.dw-tg-wordmark {
+  display: grid;
+  place-items: center;
+  background-color: #FFFFFF;
+}
+
+.dw-tg-wordmark img {
+  width: 71%;
+  height: auto;
+}
+
+.dw-tg-bilingual {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background-color: #FFFFFF;
+  font: 400 4cqw/1.04 var(--tg-display);
+  user-select: none;
+}
+
+.dw-tg-orange-panel {
+  position: relative;
+  background: linear-gradient(225deg, #FF9102 0%, #F86F12 48%, #FF5E17 100%);
+  color: #FFFFFF;
+  padding: var(--tg-inset);
+}
+
+.dw-tg-orange-panel .dw-tg-arrow {
+  position: absolute;
+  top: var(--tg-inset);
+  right: var(--tg-inset);
+  width: 4.7cqw;
+  height: auto;
+}
+
+.dw-tg-greeting {
+  font-size: 6.95cqw;
+  letter-spacing: -0.035em;
+  line-height: 1.01;
+  margin-left: -0.05em;
+  color: #FFFFFF;
+}
+
+.dw-tg-greeting:lang(fr) {
+  font-size: 4.68cqw;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+}
+
+.dw-tg-bilingual .dw-seg {
+  position: absolute;
+  bottom: var(--tg-inset);
+  left: var(--tg-inset);
+  color-scheme: light;
+  --ink: #141414;
+  --chip-active: #FFFFFF;
+  background: #EFEFF1;
+  color: #545456;
+  flex-wrap: nowrap;
+}
+
+.dw-tg-bilingual .dw-seg button span:last-child {
+  display: none;
+}
+
+.dw-tg-bilingual .dw-seg button[aria-pressed="true"] {
+  background: #FFFFFF;
+  color: #141414;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+.dw-tg-products {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--tg-inset) 3cqw var(--tg-inset) 4.8cqw;
+  background-color: #FFFFFF;
+  color: #E65312;
+}
+
+.dw-tg-products div {
+  font-size: 4.22cqw;
+  line-height: 1.03;
+  letter-spacing: -0.023em;
+  white-space: nowrap;
+}
+
+.dw-tg-products strong,
+.dw-tg-products span {
+  display: block;
+}
+
+.dw-tg-products strong {
+  font-weight: 700;
+}
+
+/* Slide 05 — Fontdue-Style Typeface & Glyph Inspector (#000 Dark / #FFF Light) */
+.dw-tg-specimen {
+  width: var(--tg-width);
+  height: min(86cqh, 820px);
+  min-height: 18rem;
+  display: flex;
+  flex-direction: column;
+  container-type: size;
+  overflow: hidden;
+  background-color: var(--card-bg);
+}
+
+.dw-tg-type {
+  font: 400 1em/1 var(--tg-display);
+}
+
+[data-cut="1"] .dw-tg-type,
+[data-cut="3"] .dw-tg-type {
+  font-style: italic;
+}
+
+[data-cut="2"] .dw-tg-type,
+[data-cut="3"] .dw-tg-type {
+  font-weight: 700;
+}
+
+[data-cut="4"] .dw-tg-type {
+  font-weight: 800;
+  font-family: "Tangerine Headline", sans-serif;
+}
+
+.dw-tg-headline-input {
+  margin: 3.4cqh 3.2cqw 2.4cqh;
+  font-size: 6.7cqw;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  min-height: 1.2em;
+  max-height: 34cqh;
+  overflow-y: auto;
+  padding: 0.03em 0.12em 0.06em 0.01em;
+  caret-color: var(--tg-orange);
+  cursor: text;
+}
+
+.dw-tg-headline-input:focus-visible {
+  outline: 1.5px solid rgba(242, 101, 34, 0.55);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+.dw-tg-specimen > .dw-seg {
+  align-self: flex-start;
+  margin: 0 3.2cqw;
+}
+
+.dw-tg-browser {
+  display: grid;
+  grid-template-columns: 36% 1fr;
+  min-height: 0;
+  flex: 1;
+  margin: 3.2cqh 3.2cqw 3.6cqh 0;
+}
+
+.dw-tg-large {
+  position: relative;
+}
+
+.dw-tg-large canvas {
+  pointer-events: none;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  color: #FF7833;
+}
+
+html[data-theme="light"] .dw-tg-large canvas {
+  color: var(--tg-orange);
+}
+
+.dw-tg-cells {
+  display: grid;
+  grid-template-columns: repeat(17, minmax(0, 1fr));
+  grid-auto-rows: minmax(1.8rem, 1fr);
+  overflow: auto;
+  overscroll-behavior: contain;
+  user-select: none;
+  scrollbar-width: thin;
+  cursor: default;
+}
+
+.dw-tg-cells [role="option"] {
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-size: clamp(0.96rem, min(1.95cqw, 3.9cqh), 1.85rem);
+  box-shadow: inset 0 0 0 0.5px var(--hairline);
+}
+
+.dw-tg-cells [role="option"]:hover {
+  background-color: var(--hover-bg);
+}
+
+.dw-tg-cells [aria-selected="true"] {
+  color: #101010 !important;
+  background-color: #FF803D !important;
+}
+
+/* Slide 06 — Consolidated Mobile Banking & Smooth 6-Face CSS-3D Credit Card */
+.dw-tg-mobile {
+  width: min(100%, clamp(332px, 49cqh, 424px));
+  height: min(88cqh, 790px, 100cqh - 24px);
+  min-height: min(18rem, 100cqh - 24px);
+  container-type: size;
+  display: flex;
+  flex-direction: column;
+  user-select: none;
+  touch-action: pan-y pinch-zoom;
+  background-color: var(--card-bg);
+  --tg-accent: #FF803D;
+}
+
+html[data-theme="light"] .dw-tg-mobile {
+  --tg-accent: #CC4809;
+}
+
+.dw-tg-apphead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3.3cqh 5.6cqw 1.5cqh;
+}
+
+.dw-tg-apphead .dw-tg-logo {
+  width: 31cqw;
+  height: auto;
+}
+
+.dw-tg-mobile .dw-seg button {
+  font-size: clamp(0.78rem, 3.4cqw, 0.9rem);
+  min-height: 2rem;
+  padding-inline: 2.5cqw;
+}
+
+.dw-tg-mobile > .dw-seg {
+  margin: 1.8cqh 5.2cqw 2.8cqh;
+}
+
+.dw-tg-mobile > .dw-seg button {
+  flex: 1 1 0%;
+  min-height: 2.3rem;
+}
+
+.dw-tg-screen {
+  font: 400 clamp(0.92rem, 4.2cqw, 1.2rem)/1.18 var(--tg-digital);
+  font-variant-numeric: tabular-nums;
+  margin: 0 2.8cqw;
+  padding: 0 2.8cqw;
+  touch-action: pan-y pinch-zoom;
+  cursor: ew-resize;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  gap: 1.8cqh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+.dw-tg-screen > * {
+  flex: none;
+}
+
+.dw-tg-screen h3 {
+  font-weight: 700;
+  font-size: 1.06em;
+  margin: 0 0 0.45em;
+}
+
+.dw-tg-entry,
+.dw-tg-deposit label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.55em;
+  padding: 0.78em 0;
+}
+
+.dw-tg-entry {
+  border-top: 1px solid var(--hairline);
+}
+
+.dw-tg-entry span:last-child {
+  white-space: nowrap;
+}
+
+.dw-tg-account > strong,
+.dw-tg-rates > strong {
+  display: block;
+  font-weight: 400;
+  font-size: 12.8cqw;
+  letter-spacing: -0.035em;
+  line-height: 1.08;
+  margin: 0.16em 0 0.4em;
+  color: var(--tg-accent);
+}
+
+.dw-tg-rates > strong {
+  font-size: 21cqw;
+  margin-bottom: 0;
+}
+
+.dw-tg-account > .dw-tg-entry {
+  padding-bottom: 0;
+}
+
+.dw-tg-move {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  font: 500 0.88rem/1.15 var(--font-sans);
+  color: #141414;
+  background: #FF823F;
+  min-height: 2.68rem;
+  border-radius: 6px;
+}
+
+.dw-tg-move:hover {
+  filter: brightness(1.06);
+}
+
+.dw-tg-move:active {
+  background: #FFA478;
+}
+
+.dw-tg-deposit input[type="range"] {
+  display: block;
+  width: 100%;
+  margin: 0;
+  height: 1.8rem;
+  accent-color: var(--tg-accent);
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* Smooth Extruded 3D Payment Card */
+.dw-tg-orbit {
+  --depth: 0.84cqw;
+  position: relative;
+  perspective: 240cqw;
+  width: 94%;
+  align-self: center;
+  aspect-ratio: 640 / 404;
+  touch-action: none;
+  cursor: grab;
+  margin-block: 1.6cqh;
+}
+
+.dw-tg-orbit:active {
+  cursor: grabbing;
+}
+
+.dw-tg-object {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+.dw-tg-object::before,
+.dw-tg-plastic {
+  position: absolute;
+  inset: 0;
+  border-radius: 3.2% / 5%;
+  background: #EE5914;
+}
+
+.dw-tg-object::before {
+  content: "";
+}
+
+.dw-tg-edge {
+  position: absolute;
+  background: #BD4410;
+}
+
+.dw-tg-edge:nth-child(-n+2) {
+  width: var(--depth);
+  top: 5%;
+  bottom: 5%;
+  left: calc(var(--depth) * -0.5);
+  transform: rotateY(90deg);
+}
+
+.dw-tg-edge:nth-child(2) {
+  left: auto;
+  right: calc(var(--depth) * -0.5);
+}
+
+.dw-tg-edge:nth-child(n+3) {
+  height: var(--depth);
+  left: 3.2%;
+  right: 3.2%;
+  top: calc(var(--depth) * -0.5);
+  transform: rotateX(90deg);
+  background: #FFC498;
+}
+
+.dw-tg-edge:nth-child(4) {
+  top: auto;
+  bottom: calc(var(--depth) * -0.5);
+  background: #A73400;
+}
+
+.dw-tg-plastic {
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: linear-gradient(218deg, #FF8C05, #F26522 52%, #DC4E10);
+  color: #FFFFFF;
+}
+
+.dw-tg-plastic::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    112deg,
+    transparent calc(var(--glint, 45%) - 36%),
+    rgba(255, 255, 255, 0.14) var(--glint, 45%),
+    transparent calc(var(--glint, 45%) + 37%)
+  );
+  pointer-events: none;
+}
+
+.dw-tg-plastic .dw-tg-logo {
+  position: absolute;
+  top: 9.5%;
+  left: 7.1%;
+  width: 41.5%;
+  height: auto;
+  filter: brightness(0) invert(1);
+}
+
+.dw-tg-front {
+  transform: translateZ(calc(var(--depth) / 2));
+}
+
+.dw-tg-decoration {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.dw-tg-product {
+  position: absolute;
+  bottom: 9%;
+  left: 7.2%;
+  font-size: 3.65cqw;
+  line-height: 1.15;
+  font-weight: 700;
+}
+
+.dw-tg-product small {
+  display: block;
+  font-size: 0.62em;
+  font-weight: 400;
+  letter-spacing: 0.13em;
+}
+
+.dw-tg-back {
+  transform: rotateY(180deg) translateZ(calc(var(--depth) / 2));
+}
+
+.dw-tg-back div {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 11%;
+  height: 24%;
+  background: #262423;
+}
+
+.dw-tg-back .dw-tg-logo {
+  width: 28%;
+  top: auto;
+  bottom: 11%;
+}
+
+/* Responsive Container Adaptations */
+@container (width < 820px) {
+  .dw-tg-stage {
+    --tg-width: min(96cqw, 148cqh);
+  }
+  .dw-tg-bilingual .dw-seg button,
+  .dw-tg-specimen > .dw-seg button {
+    padding-inline: 8px;
+    font-size: 12px;
+  }
+}
+
+@container (width < 325px) {
+  .dw-tg-specimen > .dw-seg button {
+    padding-inline: 4px;
+  }
+}
+
+@container (width < 700px) and (aspect-ratio < 1) {
+  .dw-tg-stage {
+    --tg-width: 100%;
+  }
+  .dw-tg-bilingual {
+    --tg-inset: 6cqw;
+    width: min(100%,70cqh);
+    aspect-ratio: auto;
+    grid-template-columns: 1fr;
+  }
+  .dw-tg-orange-panel {
+    min-height: 55cqw;
+  }
+  .dw-tg-bilingual .dw-seg {
+    left: auto;
+    right: var(--tg-inset);
+  }
+  .dw-tg-bilingual .dw-seg button {
+    min-height: 34px;
+    min-width: clamp(38px, 10.4cqw, 48px);
+    font-size: 13px;
+  }
+  .dw-tg-bilingual .dw-seg button span:first-child {
+    display: none;
+  }
+  .dw-tg-bilingual .dw-seg button span:last-child {
+    display: inline;
+  }
+  .dw-tg-orange-panel .dw-tg-arrow {
+    width: 8.8cqw;
+  }
+  .dw-tg-greeting {
+    font-size: 12.4cqw;
+  }
+  .dw-tg-greeting:lang(fr) {
+    font-size: 8.8cqw;
+  }
+  .dw-tg-products {
+    padding: var(--tg-inset);
+    gap: 2.8cqw;
+  }
+  .dw-tg-products div {
+    font-size: 6.9cqw;
+  }
+  .dw-tg-specimen {
+    height: min(88cqh, 50rem);
+  }
+  .dw-tg-headline-input {
+    font-size: 11cqw;
+    margin: 4.5cqw;
+  }
+  .dw-tg-browser {
+    grid-template-columns: 1fr;
+    grid-template-rows: minmax(0, 0.85fr) minmax(0, 1fr);
+    margin: 1cqh 3cqw 2cqh;
+  }
+  .dw-tg-cells {
+    grid-template-columns: repeat(auto-fill, minmax(2.1rem, 1fr));
+    grid-auto-rows: 2.2rem;
+  }
+}
+
+@container (height < 500px) {
+  .dw-tg-screen {
+    gap: 1.5cqh;
+  }
+  .dw-tg-entry,
+  .dw-tg-deposit label {
+    padding-block: .46em;
+  }
+  .dw-tg-orbit {
+    width: min(94%, 82cqh);
+  }
+}
+
+/* Keep the deposit control in view below the caption on short screens. */
+@container (height < 400px) {
+  .dw-tg-rates > strong {
+    font-size: min(21cqw, 15cqh);
+  }
+  .dw-tg-deposit label {
+    padding-bottom: 0;
+  }
+}
+
+@container (height < 350px) {
+  .dw-tg-screen:has(.dw-tg-rates) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(148px, 1.24fr);
+    align-content: safe center;
+    align-items: center;
+    gap: 3cqh 3cqw;
+  }
+  .dw-tg-rates > strong {
+    font-size: 10cqw;
+    margin-top: .08em;
+  }
+  .dw-tg-deposit label {
+    padding-top: 0;
+  }
+  .dw-tg-rates ~ .dw-tg-section {
+    grid-column: 1 / -1;
+  }
+}
+
+@container (height < 275px) {
+  .dw-tg-rates > strong {
+    font-size: 8cqw;
+  }
+  .dw-tg-mobile .dw-seg button {
+    min-height: 28px;
+  }
+  .dw-tg-rates ~ .dw-tg-section .dw-tg-entry {
+    padding-block: .3em;
+  }
+}
