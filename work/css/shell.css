@@ -329,6 +329,8 @@ input {
 /* 4. App Shell & Active Slide Stage */
 
 .dw-app {
+  --gutter-l: max(20px, env(safe-area-inset-left));
+  --gutter-r: max(14px, env(safe-area-inset-right));
   position: relative;
   width: 100vw;
   width: 100dvw;
@@ -351,6 +353,7 @@ input {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  overflow: clip;
   background-color: var(--ground);
 }
 
@@ -375,8 +378,59 @@ input {
   to { opacity: 1; }
 }
 
-.dw-stage.is-entering > * {
-  animation: dwReveal 160ms ease-out;
+.dw-stage.is-leaving {
+  position: absolute;
+  inset: auto 0 0;
+  pointer-events: none;
+}
+
+/* The edge controls stay in place while both stages slide past. */
+.dw-edge {
+  position: absolute;
+  inset-block: 0;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  width: min(5vw, 64px);
+  outline-offset: -3px;
+  opacity: 0;
+}
+
+/* Keep the hit area in the gutter until the arrow is revealed. */
+[data-chapter-id="design-workflows"] .dw-edge { width: min(2.5vw, 64px); }
+@media (max-width: 860px) {
+  .dw-main .dw-edge { width: 12px; }
+}
+
+.dw-edge:is(:hover, :focus-visible) {
+  opacity: 1;
+}
+
+/* Extend the target around the visible icon only, clear of nearby controls. */
+.dw-edge:hover::after {
+  content: "";
+  position: absolute;
+  width: 52px;
+  height: 44px;
+}
+
+/* Align the arrow tips with the name and settings icon, including SVG insets. */
+#dw-edge-prev { left: 0; }
+#dw-edge-next { right: 0; justify-content: flex-end; }
+#dw-edge-prev svg { margin-left: calc(var(--gutter-l) - 4px); }
+#dw-edge-next svg { margin-right: calc(var(--gutter-r) + 5px); }
+
+@media (max-width: 1300px) {
+  .dw-edge svg { filter: drop-shadow(0 0 2px var(--ground)); }
+}
+
+.dw-edge:disabled,
+#dw-stage:has(.dw-op-reader:not([hidden])) ~ .dw-edge {
+  display: none;
+}
+
+@media (any-hover: none) {
+  .dw-edge { display: none; }
 }
 
 /* 5. Universal Borderless Inset Card System + Subtle 3.5px Radius + Grab-and-Tilt */
@@ -423,14 +477,7 @@ input {
   cursor: grabbing !important;
 }
 
-/* Hide In-Card UI Controls (U) & Zen Labels (Z) */
-#dw-app[data-hide-card-ui="true"] .dw-card-ui,
-#dw-app[data-hide-card-ui="true"] [data-controls] {
-  opacity: 0 !important;
-  visibility: hidden !important;
-  pointer-events: none !important;
-}
-
+/* Zen labels */
 #dw-app[data-zen="true"] [data-label] {
   display: none !important;
 }
@@ -496,7 +543,7 @@ html[data-theme="light"] .dw-seg button.is-active {
   gap: 0 8px;
   min-height: var(--shell-nav-h);
   width: 100%;
-  padding: env(safe-area-inset-top) max(14px, env(safe-area-inset-right)) 0 max(20px, env(safe-area-inset-left));
+  padding: env(safe-area-inset-top) var(--gutter-r) 0 var(--gutter-l);
   border-bottom: 1px solid var(--hairline);
   background-color: var(--bar-bg);
   color: var(--ink);
@@ -762,10 +809,11 @@ html[data-theme="light"] .dw-seg button.is-active {
 }
 
 @media (max-width: 640px) {
+  .dw-app {
+    --gutter-l: max(14px, env(safe-area-inset-left));
+  }
   .dw-nav {
     display: contents;
-    --gutter-l: max(14px, env(safe-area-inset-left));
-    --gutter-r: max(14px, env(safe-area-inset-right));
   }
   .dw-nav-identity,
   .dw-nav-caption,

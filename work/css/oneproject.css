@@ -42,6 +42,9 @@
   object-fit: cover;
 }
 
+.dw-op-cover-btn { cursor: pointer; }
+.dw-op-thumb-btn { cursor: zoom-in; }
+
 @media (hover: hover) {
   .dw-op-cover-btn:hover {
     --paper-lift: -3px;

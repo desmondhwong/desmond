@@ -14,7 +14,7 @@
   <link rel="stylesheet" href="css/orbital.css">
 </head>
 <body>
-  <div id="dw-app" class="dw-app" data-theme="dark" data-hide-card-ui="false" data-zen="false">
+  <div id="dw-app" class="dw-app" data-theme="dark" data-zen="false">
     <nav id="dw-nav" class="dw-nav" aria-label="Presentation controls">
       <div class="dw-nav-identity">
         <button id="dw-home-btn" class="dw-home-btn" type="button">Desmond Wong</button>
@@ -29,6 +29,7 @@
             <button type="button" class="dw-menu-row dw-project-item" data-project-chapter="one-project" data-jump-slide="7">One Project</button>
             <button type="button" class="dw-menu-row dw-project-item" data-project-chapter="design-workflows" data-jump-slide="9">Design workflows</button>
             <button type="button" class="dw-menu-row dw-project-item" data-project-chapter="orbital-studies" data-jump-slide="11">Orbital Studies</button>
+            <button type="button" class="dw-menu-row dw-project-item" data-project-chapter="closing" data-jump-slide="17">Contact</button>
           </div>
         </div>
       </div>
@@ -61,11 +62,6 @@
                 <span id="dw-opt-speed-val" class="dw-menu-val">1×</span>
                 <kbd class="dw-menu-kbd">S</kbd>
               </button>
-              <button id="dw-opt-ui" class="dw-menu-row" type="button" aria-pressed="false">
-                <span id="dw-opt-ui-icon" class="dw-menu-icon"></span>
-                <span id="dw-opt-ui-label">Hide card controls</span>
-                <kbd class="dw-menu-kbd">U</kbd>
-              </button>
               <button id="dw-opt-zen" class="dw-menu-row" type="button" aria-pressed="false">
                 <span id="dw-opt-zen-icon" class="dw-menu-icon"></span>
                 <span id="dw-opt-zen-label">Zen mode</span>
@@ -80,6 +76,8 @@
 
     <main class="dw-main">
       <div id="dw-stage" class="dw-stage" tabindex="-1" aria-live="off"></div>
+      <button id="dw-edge-prev" class="dw-edge" type="button" aria-label="Go to previous slide" aria-controls="dw-stage"></button>
+      <button id="dw-edge-next" class="dw-edge" type="button" aria-label="Go to next slide" aria-controls="dw-stage"></button>
     </main>
 
     <div id="dw-sr-status" class="dw-sr-only" role="status" aria-live="polite"></div>

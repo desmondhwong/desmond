@@ -299,6 +299,7 @@
   var rootEl = document.documentElement;
   var appEl = byId('dw-app');
   var stageEl = byId('dw-stage');
+  var mainEl = stageEl.parentElement;
   var navEl = byId('dw-nav');
 
   var homeBtn = byId('dw-home-btn');
@@ -312,6 +313,8 @@
   var prevBtn = byId('dw-prev-btn');
   var playBtn = byId('dw-play-btn');
   var nextBtn = byId('dw-next-btn');
+  var edgePrev = byId('dw-edge-prev');
+  var edgeNext = byId('dw-edge-next');
   var pageNumEl = byId('dw-page-num');
   var configEl = byId('dw-config');
   var settingsBtn = byId('dw-settings-btn');
@@ -324,10 +327,6 @@
   var optSpeedBtn = byId('dw-opt-speed');
   var optSpeedIcon = byId('dw-opt-speed-icon');
   var optSpeedVal = byId('dw-opt-speed-val');
-
-  var optUiBtn = byId('dw-opt-ui');
-  var optUiIcon = byId('dw-opt-ui-icon');
-  var optUiLabel = byId('dw-opt-ui-label');
 
   var optZenBtn = byId('dw-opt-zen');
   var optZenIcon = byId('dw-opt-zen-icon');
@@ -346,7 +345,6 @@
 
   var theme = 'dark';
   var playbackSpeed = 1;
-  var hideCardUi = false;
   var zenMode = false;
 
   var isProjectOpen = false;
@@ -354,7 +352,7 @@
   var suppressHashChange = false;
   var isMountingSlide = false;
   var isInsideReelTick = false;
-  var enterAnimTimer = null;
+  var finishSlideMotion = null;
 
   var playing = false;
   var reelRafId = null;
@@ -369,6 +367,8 @@
     if (projectChevronEl) projectChevronEl.innerHTML = iconHtml('chevron-down', 14);
     if (prevBtn) prevBtn.innerHTML = iconHtml('arrow-left', 16);
     if (nextBtn) nextBtn.innerHTML = iconHtml('arrow-right', 16);
+    edgePrev.innerHTML = iconHtml('arrow-left', 26);
+    edgeNext.innerHTML = iconHtml('arrow-right', 26);
     if (settingsBtn) settingsBtn.innerHTML = iconHtml('sliders-horizontal', 16);
     if (optSpeedIcon) optSpeedIcon.innerHTML = iconHtml('gauge', 16);
   }
@@ -379,7 +379,6 @@
   function syncSettingsUi() {
     if (appEl) {
       appEl.setAttribute('data-theme', theme);
-      appEl.setAttribute('data-hide-card-ui', hideCardUi ? 'true' : 'false');
       appEl.setAttribute('data-zen', zenMode ? 'true' : 'false');
     }
     if (rootEl) {
@@ -389,10 +388,6 @@
     if (optThemeVal) optThemeVal.textContent = theme === 'light' ? 'Light' : 'Dark';
 
     if (optSpeedVal) optSpeedVal.textContent = playbackSpeed + '×';
-
-    if (optUiIcon) optUiIcon.innerHTML = iconHtml(hideCardUi ? 'eye' : 'eye-off', 16);
-    if (optUiLabel) optUiLabel.textContent = hideCardUi ? 'Show card controls' : 'Hide card controls';
-    if (optUiBtn) optUiBtn.setAttribute('aria-pressed', hideCardUi ? 'true' : 'false');
 
     if (optZenIcon) optZenIcon.innerHTML = iconHtml(zenMode ? 'minimize' : 'maximize', 16);
     if (optZenLabel) optZenLabel.textContent = zenMode ? 'Exit Zen mode' : 'Zen mode';
@@ -423,16 +418,6 @@
     playbackSpeed = ALLOWED_SPEEDS[nextIdx];
     syncSettingsUi();
     announce('Playback speed ' + playbackSpeed + '×');
-  }
-
-  function setCardUiHidden(nextHidden) {
-    hideCardUi = Boolean(nextHidden);
-    syncSettingsUi();
-    announce(hideCardUi ? 'Card controls hidden. Press U to show them.' : 'Card controls visible');
-  }
-
-  function toggleCardUiHidden() {
-    setCardUiHidden(!hideCardUi);
   }
 
   function setZenMode(nextZen) {
@@ -822,8 +807,8 @@
     if (slide.caption) stageEl.setAttribute('aria-describedby', captionEl.id);
     else stageEl.removeAttribute('aria-describedby');
     if (projectBtn) projectBtn.setAttribute('aria-label', slide.chapterTitle + ', choose project');
-    if (prevBtn) prevBtn.disabled = currentIndex <= 0;
-    if (nextBtn) nextBtn.disabled = currentIndex >= total - 1;
+    edgePrev.disabled = prevBtn.disabled = currentIndex <= 0;
+    edgeNext.disabled = nextBtn.disabled = currentIndex >= total - 1;
     if (pageNumEl) {
       pageNumEl.textContent = pad2(curNum) + ' / ' + pad2(total);
       pageNumEl.setAttribute('aria-label', 'Slide ' + curNum + ' of ' + total);
@@ -842,16 +827,42 @@
     syncPlayUi();
   }
 
-  function triggerStageEnterTransition() {
-    if (!stageEl || prefersReducedMotion()) return;
-    if (enterAnimTimer) clearTimeout(enterAnimTimer);
-    stageEl.classList.remove('is-entering');
-    void stageEl.offsetWidth;
-    stageEl.classList.add('is-entering');
-    enterAnimTimer = setTimeout(function () {
-      if (stageEl) stageEl.classList.remove('is-entering');
-      enterAnimTimer = null;
-    }, 175);
+  function slideDirection(targetIndex) {
+    if (currentIndex < 0 || currentIndex === targetIndex || prefersReducedMotion() || !stageEl.animate) return 0;
+    // Every jump moves one screen in slide order.
+    return targetIndex > currentIndex ? 1 : -1;
+  }
+
+  function parkOutgoingStage() {
+    // Keep the actual canvases, scroll positions and height as the caption changes.
+    var previous = stageEl;
+    stageEl = previous.cloneNode(false);
+    previous.removeAttribute('id');
+    previous.style.height = previous.getBoundingClientRect().height + 'px';
+    previous.classList.add('is-leaving');
+    previous.before(stageEl);
+    if (previous.contains(document.activeElement)) safeFocus(stageEl);
+    previous.inert = true;
+    previous.setAttribute('aria-hidden', 'true');
+    return previous;
+  }
+
+  function slideStages(previous, direction, dispose) {
+    var timing = { duration: 420, easing: 'cubic-bezier(0.466, 0.011, 0, 1)', fill: 'both' };
+    var center = { transform: 'translateX(0%)' };
+    var enter = stageEl.animate([{ transform: 'translateX(' + direction * 100 + '%)' }, center], timing);
+    var exit = previous.animate([center, { transform: 'translateX(' + direction * -100 + '%)' }], timing);
+
+    function finish() {
+      if (finishSlideMotion !== finish) return;
+      finishSlideMotion = null;
+      previous.remove();
+      enter.cancel();
+      exit.cancel();
+      if (dispose) dispose();
+    }
+    finishSlideMotion = finish;
+    enter.onfinish = enter.oncancel = finish;
   }
 
   function mountSlideAtIndex(targetIndex, nextParams, options) {
@@ -871,11 +882,20 @@
       return;
     }
 
-    var hadPrevious = currentIndex >= 0;
+    if (finishSlideMotion) finishSlideMotion();
+    var direction = slideDirection(targetIndex);
+    var dispose = activeHooks && activeHooks.onDispose;
     isMountingSlide = true;
     try {
       if (activeHooks && typeof activeHooks.onLeave === 'function') {
         try { activeHooks.onLeave(activeApi); } catch (e) {}
+      }
+      var previous = direction ? parkOutgoingStage() : null;
+      if (!previous) {
+        stageEl.replaceChildren();
+        stageEl.scrollTop = 0;
+        stageEl.scrollLeft = 0;
+        if (dispose) dispose();
       }
       activeHooks = null;
       lockedElements = [];
@@ -886,13 +906,6 @@
       var slide = slides[currentIndex];
       syncNavChrome(slide);
 
-      if (stageEl) {
-        stageEl.classList.remove('is-entering');
-        stageEl.innerHTML = '';
-        stageEl.scrollTop = 0;
-        stageEl.scrollLeft = 0;
-      }
-
       activeApi = createSlideApi();
       if (typeof slide.render === 'function' && stageEl) {
         var returned = slide.render(stageEl, activeApi);
@@ -901,7 +914,7 @@
       if (activeHooks && typeof activeHooks.onEnter === 'function') {
         activeHooks.onEnter(activeApi, cloneParams(currentNavParams));
       }
-      if (hadPrevious) triggerStageEnterTransition();
+      if (previous) slideStages(previous, direction, dispose);
       if (opts.updateHash !== false) updateUrlHash(slide, currentNavParams);
       syncPlayUi();
     } finally {
@@ -1005,7 +1018,7 @@
       while (el && el !== projectPopoverEl) {
         var jump = el.getAttribute && el.getAttribute('data-jump-slide');
         if (jump) {
-          closeProjectPopover(false);
+          closeProjectPopover(true);
           goToSlide(Number(jump));
           return;
         }
@@ -1023,11 +1036,14 @@
 
   if (optThemeBtn) optThemeBtn.addEventListener('click', toggleTheme);
   if (optSpeedBtn) optSpeedBtn.addEventListener('click', cycleSpeed);
-  if (optUiBtn) optUiBtn.addEventListener('click', toggleCardUiHidden);
   if (optZenBtn) optZenBtn.addEventListener('click', toggleZenMode);
 
-  if (prevBtn) prevBtn.addEventListener('click', function () { stepSlide(-1); });
-  if (nextBtn) nextBtn.addEventListener('click', function () { stepSlide(1); });
+  [prevBtn, edgePrev].forEach(function (btn) {
+    btn.addEventListener('click', function () { stepSlide(-1); });
+  });
+  [nextBtn, edgeNext].forEach(function (btn) {
+    btn.addEventListener('click', function () { stepSlide(1); });
+  });
   if (playBtn) playBtn.addEventListener('click', togglePlayOrReplay);
 
   document.addEventListener('pointerdown', function (e) {
@@ -1040,16 +1056,16 @@
     }
   });
 
-  if (stageEl) {
-    stageEl.addEventListener('pointerdown', function () {
+  if (mainEl) {
+    mainEl.addEventListener('pointerdown', function () {
       if (playing && !isInsideReelTick && !isMountingSlide) pauseReel();
     }, true);
-    stageEl.addEventListener('input', function () {
+    mainEl.addEventListener('input', function () {
       if (playing && !isInsideReelTick && !isMountingSlide) pauseReel();
     }, true);
   }
 
-  /* Keyboard Shortcuts: Arrows, Space, 1-4 chapters, G, D, S, U, Z, Home, End, Escape */
+  /* Keyboard Shortcuts: Arrows, Space, 1-4 chapters, G, D, S, Z, Home, End, Escape */
   document.addEventListener('keydown', function (e) {
     if (e.metaKey || e.ctrlKey || e.altKey || e.isComposing) return;
 
@@ -1076,11 +1092,6 @@
         e.preventDefault();
         setZenMode(false);
         safeFocus(settingsBtn);
-        return;
-      }
-      if (hideCardUi) {
-        e.preventDefault();
-        setCardUiHidden(false);
       }
       return;
     }
@@ -1107,7 +1118,6 @@
     var keyLower = String(e.key || '').toLowerCase();
     if (keyLower === 'd') { e.preventDefault(); if (!e.repeat) toggleTheme(); return; }
     if (keyLower === 's') { e.preventDefault(); if (!e.repeat) cycleSpeed(); return; }
-    if (keyLower === 'u') { e.preventDefault(); if (!e.repeat) toggleCardUiHidden(); return; }
     if (keyLower === 'z') { e.preventDefault(); if (!e.repeat) toggleZenMode(); return; }
     if (keyLower === 'g') { e.preventDefault(); if (!e.repeat) toggleProjectPopover(); return; }
 
@@ -1263,8 +1273,6 @@
     toggleTheme: toggleTheme,
     getSpeed: function () { return playbackSpeed; },
     cycleSpeed: cycleSpeed,
-    isCardUiHidden: function () { return hideCardUi; },
-    toggleCardUiHidden: toggleCardUiHidden,
     isZen: function () { return zenMode; },
     setZen: setZenMode,
     toggleZen: toggleZenMode

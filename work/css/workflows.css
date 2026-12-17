@@ -455,7 +455,7 @@
   color: var(--wf-ink-muted);
 }
 
-/* Right Column: Combined 15+ Variation Grid (Scroll-Isolated) */
+/* The two-column layout scrolls the variations independently. */
 .dw-wf-studio-right {
   min-width: 0;
   min-height: 0;
@@ -1100,7 +1100,7 @@
 
 .dw-wf-expanded-header .dw-wf-select { height: 31px }
 
-/* Keep the preview, controls and the start of the scrolling list on screen. */
+/* Responsive studio and collection layouts */
 @media (max-height: 760px) {
   .dw-wf-root { padding: 8px clamp(10px, 2.5vw, 32px) }
 }
@@ -1128,13 +1128,17 @@
   .dw-wf-studio-body { grid-template-columns: minmax(0, 1.33fr) minmax(0, 1fr) }
 }
 
-@container studio (max-width: 665px) {
+@container studio (max-width: 665px) or ((max-width: 890px) and (max-height: 470px)) {
+  /* One scroll surface from the building selector through the final tile. */
+  [data-s09-pane="workspace"] {
+    display: block;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scrollbar-width: thin;
+  }
   .dw-wf-studio-topbar { flex-wrap: nowrap; padding: 9px 12px }
   .dw-wf-select-wrap, .dw-wf-select { min-width: 0; max-width: 100% }
-  .dw-wf-studio-body {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto minmax(140px, 1fr);
-  }
+  .dw-wf-studio-body { display: block }
   .dw-wf-studio-left {
     border-right: 0;
     border-bottom: 1px solid var(--wf-rule);
@@ -1144,10 +1148,19 @@
   .dw-wf-preview-frame {
     flex: none;
     min-height: 0;
-    height: clamp(135px, min(58cqw, 31cqh), 320px);
+    height: clamp(96px, min(58cqw, 28cqh, 100cqh - 400px), 320px);
   }
   .dw-wf-studio-right { padding: 10px 14px }
-  .dw-wf-var-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .dw-wf-var-grid {
+    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+    overflow: visible;
+    scroll-snap-type: none;
+    flex: none;
+    padding-right: 0;
+  }
+}
+
+@container studio (max-width: 665px) {
   .dw-wf-swiss-bottom { flex-direction: column; align-items: flex-start; gap: 4px }
   .dw-wf-poster-toolbar { gap: 6px; padding: 6px 7px }
   .dw-wf-poster-toolbar .dw-wf-mobile-bldg-select { flex: 1 1 0 }
@@ -1186,31 +1199,29 @@
 }
 
 @container studio (max-width: 665px) and (max-height: 625px) {
-  .dw-wf-studio-body { grid-template-rows: auto minmax(0, 1fr) }
-  .dw-wf-preview-frame { height: clamp(96px, calc(100cqh - 430px), 175px); min-height: 0 }
+  .dw-wf-preview-frame { min-height: 0 }
   .dw-wf-preview-badges { inset: 6px 6px auto }
   .dw-wf-grid-header { padding-bottom: 6px }
 }
 
 @container studio (max-height: 505px) {
-  .dw-wf-studio-left { min-height: 0; overflow-y: auto }
-  .dw-wf-studio-body { grid-template-rows: minmax(0, 1fr) }
   .dw-wf-swiss-top { gap: 8px }
   .dw-wf-swiss-headline { font-size: 32px }
   .dw-wf-poster-overlay { padding-block: 12px 70px }
 }
 
 @container studio (max-width: 665px) and (max-height: 505px) {
-  .dw-wf-studio-body { grid-template-rows: minmax(0, 1fr) clamp(90px, 24cqh, 120px) }
   .dw-wf-studio-left { padding-block: 6px; gap: 5px }
-  .dw-wf-preview-frame { min-height: 68px; flex: 1 1 0 }
   .dw-wf-controls-panel { padding-block: 6px; gap: 4px }
 }
 
-@container studio (max-width: 665px) and (max-height: 455px) {
+@container studio (max-width: 665px) and (max-height: 560px) {
   .dw-wf-slider-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px }
   .dw-wf-slider-head { display: grid; gap: 1px }
-  .dw-wf-ctrl-readout { font-size: 10px }
+  .dw-wf-ctrl-readout { font-size: clamp(10px, 3.1cqw, 12px) }
+}
+
+@container studio (max-width: 665px) and (max-height: 455px) {
   .dw-wf-view-caption { font-size: 11px }
   .dw-wf-preview-badges { inset: 4px 5px auto }
 }
@@ -1224,7 +1235,24 @@
   .dw-wf-ctrl-readout { font-size: 10.5px }
 }
 
-@container studio (min-width: 808px) and (max-height: 360px) {
+/* Landscape phones keep the preview and controls together above the grid. */
+@container studio (min-width: 540px) and (max-width: 890px) and (max-height: 470px) {
+  .dw-wf-studio-left {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(286px, 1fr);
+    grid-template-rows: 1fr auto;
+    padding: 6px 12px;
+    gap: 5px 10px;
+  }
+  .dw-wf-preview-frame { height: auto; min-height: 94px }
+  .dw-wf-view-caption { min-height: 0 }
+  .dw-wf-controls-panel { grid-area: 1 / 2 / 3 / 3; padding: 6px 9px; justify-content: space-between }
+  .dw-wf-slider-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 8px }
+  .dw-wf-ctrl-readout { font-size: clamp(10px, 1.55cqw, 12px) }
+  .dw-wf-btn { padding-inline: 9px }
+}
+
+@container studio (min-width: 891px) and (max-height: 360px) {
   .dw-wf-slider-head { display: flex; gap: 4px }
   .dw-wf-ctrl-label { font-size: 11px }
   .dw-wf-studio-left { padding-block: 4px }

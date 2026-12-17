@@ -90,7 +90,7 @@
           '</div>' +
         '</div>' +
         '<section class="dw-op-gallery" data-no-deck-swipe data-no-deck-scroll hidden>' +
-          '<div class="dw-op-tools dw-card-ui" data-controls>' +
+          '<div class="dw-op-tools">' +
             '<button type="button" class="dw-op-back-covers">' + api.icon('arrow-left', 15) + '<span>Back to covers</span></button>' +
             '<button type="button" class="dw-op-back-grid">' + api.icon('grid-3x3', 15) + '<span>Back to grid</span></button>' +
             '<button type="button" class="dw-op-layout-toggle" aria-controls="dw-report-layout" aria-pressed="false">' + api.icon('panels-top-left', 15) + '<span data-layout-label>Show layout</span></button>' +
@@ -98,8 +98,8 @@
           '<div class="dw-op-samples"></div>' +
           '<div class="dw-op-reader" tabindex="-1" hidden>' +
             '<div class="dw-op-page"><img width="1700" height="2200" alt="">' + buildGuidesSvg() + '</div>' +
-            '<button type="button" class="dw-op-step dw-op-prev dw-card-ui" data-controls aria-label="Previous page">' + api.icon('chevron-left', 26) + '</button>' +
-            '<button type="button" class="dw-op-step dw-op-next dw-card-ui" data-controls aria-label="Next page">' + api.icon('chevron-right', 26) + '</button>' +
+            '<button type="button" class="dw-op-step dw-op-prev" aria-label="Previous page">' + api.icon('chevron-left', 26) + '</button>' +
+            '<button type="button" class="dw-op-step dw-op-next" aria-label="Next page">' + api.icon('chevron-right', 26) + '</button>' +
           '</div>' +
         '</section>';
 
@@ -356,7 +356,7 @@
       wrap.innerHTML =
         '<div class="dw-op-pair">' +
           /* Left Floating Card: One Project color palette system */
-          '<aside class="dw-card dw-op-palette" data-controls aria-label="One Project color palette system">' +
+          '<aside class="dw-card dw-op-palette" aria-label="One Project color palette system">' +
             '<div class="dw-op-palette-head">' +
               '<h2>One Project color palette system</h2>' +
               '<p class="dw-op-palette-desc">Choose a color pairing from the identity guidelines to recolor all five charts.</p>' +
@@ -571,7 +571,7 @@
             '</div>' +
 
             /* Strictly SF Pro Chart Switcher Controls */
-            '<div class="dw-op-tabs-bar dw-card-ui" data-controls>' +
+            '<div class="dw-op-tabs-bar">' +
               '<div class="dw-op-tabs" role="group" aria-label="Select chart">' +
                 CHART_SPECS.map(function (c, i) {
                   return '<button type="button" data-chart-idx="' + i + '" aria-pressed="false">' + c.tab + '</button>';

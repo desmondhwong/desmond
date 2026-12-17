@@ -62,7 +62,7 @@
               icon('arrow-up-right', 17) +
             '</a>' +
           '</div>' +
-          '<footer class="dw-outro-footer" data-controls aria-label="Replay and project navigation">' +
+          '<footer class="dw-outro-footer" aria-label="Replay and project navigation">' +
             '<button type="button" data-outro-replay>Replay</button>' +
             '<button type="button" data-outro-jump="2">Tangerine</button>' +
             '<button type="button" data-outro-jump="7">One Project</button>' +

@@ -245,7 +245,8 @@ html[data-theme="light"] .dw-tg-large canvas {
   background-color: var(--hover-bg);
 }
 
-.dw-tg-cells [aria-selected="true"] {
+/* The roving tab stop follows the preview. Only a pinned glyph is selected. */
+.dw-tg-cells [tabindex="0"] {
   color: #101010 !important;
   background-color: #FF803D !important;
 }

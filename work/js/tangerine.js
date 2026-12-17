@@ -25,7 +25,7 @@
 
   function segHtml(label, choices) {
     return (
-      '<div class="dw-seg dw-card-ui" role="group" data-controls aria-label="' + label + '">' +
+      '<div class="dw-seg" role="group" aria-label="' + label + '">' +
       choices.map(function (c) {
         return '<button type="button" aria-pressed="false">' + c + '</button>';
       }).join('') +
@@ -213,6 +213,7 @@
 
       var activeCut = -1;
       var activeGlyph = null;
+      var glyphPinned = false;
       var drawRaf = 0;
       var destroyed = false;
       var userTouched = false;
@@ -267,12 +268,17 @@
         el.tabIndex = -1;
         grid.appendChild(el);
         el.addEventListener('pointermove', function (e) {
-          if (e.pointerType === 'mouse' && !e.buttons && activeGlyph !== idx) {
+          if (!glyphPinned && e.pointerType === 'mouse' && !e.buttons && activeGlyph !== idx) {
             selectGlyph(idx, true, false);
           }
         });
-        el.addEventListener('click', function () { selectGlyph(idx, true, false); });
-        el.addEventListener('focus', function () { selectGlyph(idx, true, false); });
+        el.addEventListener('click', function () {
+          glyphPinned = !glyphPinned || idx !== activeGlyph;
+          selectGlyph(idx, true, false);
+        });
+        el.addEventListener('focus', function () {
+          if (!glyphPinned) selectGlyph(idx, true, false);
+        });
         return el;
       });
 
@@ -283,13 +289,13 @@
           api.pauseReel();
           TANGERINE_STATE.glyph = idx;
         }
+        cells[idx].setAttribute('aria-selected', String(glyphPinned));
         if (idx === activeGlyph) return;
         if (activeGlyph != null && cells[activeGlyph]) {
           cells[activeGlyph].setAttribute('aria-selected', 'false');
           cells[activeGlyph].tabIndex = -1;
         }
         activeGlyph = idx;
-        cells[idx].setAttribute('aria-selected', 'true');
         cells[idx].tabIndex = 0;
         if (reveal && cells[idx].scrollIntoView) {
           cells[idx].scrollIntoView({ block: 'nearest', inline: 'nearest' });
@@ -299,6 +305,12 @@
       }
 
       grid.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!e.repeat) e.target.click();
+          return;
+        }
         var cols = window.getComputedStyle(grid).gridTemplateColumns.split(' ').length || 17;
         var moveMap = {
           ArrowLeft: -1,
@@ -469,7 +481,7 @@
             '<strong>' + money(24850 + delta) + '</strong>' +
             rowHtml(txt('Daily Chequing', 'Compte-chèques'), money(3412.80 - delta)) +
           '</div>' +
-          '<button type="button" class="dw-tg-move dw-card-ui" data-controls>' +
+          '<button type="button" class="dw-tg-move">' +
             api.icon(iconName, 17) +
             '<span>' + (TANGERINE_STATE.transfer
               ? txt('Undo transfer', 'Annuler le virement')
@@ -515,7 +527,7 @@
             '<label for="dw-tg-amount">' + txt('Deposit', 'Dépôt') +
               '<output for="dw-tg-amount" aria-live="off"></output>' +
             '</label>' +
-            '<input id="dw-tg-amount" data-controls data-no-tilt type="range" min="500" max="50000" step="500" value="' + deposit + '">' +
+            '<input id="dw-tg-amount" data-no-tilt type="range" min="500" max="50000" step="500" value="' + deposit + '">' +
           '</div>' +
           '<div class="dw-tg-section">' +
             '<h3>' + txt('Simple interest in one year', 'Intérêt simple sur un an') + '</h3>' +

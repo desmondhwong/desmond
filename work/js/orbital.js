@@ -90,7 +90,7 @@
         '</div>' +
       '</div>' +
       '<span id="' + descId + '" class="dw-sr-only">' + srDesc + '</span>' +
-      '<span id="' + helpId + '" class="dw-orb-help dw-card-ui" data-controls>' +
+      '<span id="' + helpId + '" class="dw-orb-help">' +
         'Drag or use arrow keys to rotate · Space to ' + (api.isReducedMotion() ? 'flip' : 'pause or resume') +
       '</span>';
 
@@ -347,7 +347,7 @@
       wrap.className = 'dw-orb-stage';
       wrap.innerHTML =
         '<div class="dw-card dw-orb-type" data-no-deck-scroll>' +
-          '<div class="dw-orb-tools dw-card-ui" data-controls data-no-tilt>' +
+          '<div class="dw-orb-tools" data-no-tilt>' +
             '<span class="dw-orb-type-name">Authentic Serif</span>' +
             '<label class="dw-orb-weight" data-no-deck-swipe>' +
               '<span>Weight</span>' +
@@ -372,7 +372,7 @@
               'aria-multiline="true" contenteditable="true" spellcheck="false" autocapitalize="off" ' +
               'data-no-tilt data-no-deck-swipe data-no-deck-scroll></div>' +
           '</div>' +
-          '<div class="dw-orb-feedback dw-card-ui" data-controls data-no-tilt>' +
+          '<div class="dw-orb-feedback" data-no-tilt>' +
             '<span role="status" data-orb-status></span>' +
             '<button type="button" data-orb-reset hidden>Restore epigraph</button>' +
           '</div>' +

@@ -887,7 +887,7 @@
         '<article class="dw-card dw-wf-studio-card" data-no-deck-scroll>' +
           /* 1. WORKSPACE PANE */
           '<div class="dw-wf-studio-pane" data-s09-pane="workspace">' +
-            '<header class="dw-wf-studio-topbar dw-card-ui" data-controls>' +
+            '<header class="dw-wf-studio-topbar">' +
               '<div class="dw-wf-seg dw-wf-desktop-bldg-tabs" role="tablist" aria-label="Buildings" data-s09-bldg-tabs></div>' +
               '<div class="dw-wf-select-wrap dw-wf-mobile-bldg-select">' +
                 '<select class="dw-wf-select" aria-label="Select building" data-s09-bldg-select>' + buildingOptionsHtml + '</select>' +
@@ -901,7 +901,7 @@
             '</header>' +
 
             '<div class="dw-wf-studio-body">' +
-              '<section class="dw-wf-studio-left" aria-label="2D fixed-camera lighting preview">' +
+              '<section class="dw-wf-studio-left" tabindex="-1" aria-label="2D fixed-camera lighting preview">' +
                 '<div class="dw-wf-preview-frame" data-s09-preview-frame>' +
                   '<div class="dw-wf-preview-badges" data-label>' +
                     '<span class="dw-wf-badge dw-wf-num" data-s09-preview-chip>' +
@@ -916,7 +916,7 @@
 
                 '<p class="dw-wf-view-caption" data-s09-view-caption></p>' +
 
-                '<div class="dw-wf-controls-panel dw-card-ui" data-controls data-no-deck-swipe data-no-tilt>' +
+                '<div class="dw-wf-controls-panel" data-no-deck-swipe data-no-tilt>' +
                   /* Camera view */
                   '<div class="dw-wf-ctrl-row">' +
                     '<label class="dw-wf-ctrl-label" for="dw-wf-s09-view">Camera view</label>' +
@@ -1005,7 +1005,7 @@
                 '</div>' +
               '</div>' +
 
-              '<div class="dw-wf-poster-toolbar dw-card-ui" data-controls data-no-tilt>' +
+              '<div class="dw-wf-poster-toolbar" data-no-tilt>' +
                 '<div class="dw-wf-seg dw-wf-desktop-bldg-tabs" role="group" aria-label="Switch poster building" data-poster-bldg-tabs></div>' +
                 '<div class="dw-wf-select-wrap dw-wf-mobile-bldg-select">' +
                   '<select class="dw-wf-select" aria-label="Switch poster building" data-poster-bldg-select>' + buildingOptionsHtml + '</select>' +
@@ -1347,12 +1347,12 @@
 
       function syncModeVisibility() {
         var inPoster = STATE.studioMode === 'poster';
-        cardEl.scrollTop = 0;
         workspacePane.hidden = inPoster;
         posterPane.hidden = !inPoster;
         if (inPoster) {
           renderPosterView();
         } else {
+          workspacePane.scrollTop = 0;
           renderBuildingControls();
           syncViewDropdownAndCaption();
           syncReadoutsAndButtons();
@@ -1452,6 +1452,10 @@
               syncViewDropdownAndCaption();
               syncReadoutsAndButtons();
               drawMainCanvas();
+              if (workspacePane.scrollTop > 0) {
+                previewFrame.closest('section').focus({ preventScroll: true });
+                workspacePane.scrollTo({ top: 0, behavior: api.isReducedMotion() ? 'instant' : 'smooth' });
+              }
               break;
             }
           }
@@ -1480,6 +1484,7 @@
           varGridEl.scrollTop = 0;
           saveHintEl.textContent = 'Copy saved';
           varGridEl.firstElementChild.focus({ preventScroll: true });
+          varGridEl.firstElementChild.scrollIntoView({ block: 'nearest' });
           return;
         }
 
@@ -1583,6 +1588,8 @@
         },
         onLeave: function () {
           if (ro) ro.disconnect();
+        },
+        onDispose: function () {
           mainEngine.destroy();
           stampEngine.destroy();
         }
@@ -1632,7 +1639,7 @@
       root.innerHTML =
         '<div class="dw-wf-s10-wrap" data-s10-wrap>' +
           '<div class="dw-wf-s10-collection" data-no-deck-scroll>' +
-            '<header class="dw-card dw-wf-s10-bar dw-card-ui" data-controls>' +
+            '<header class="dw-card dw-wf-s10-bar">' +
               '<div class="dw-wf-s10-bar-meta">' +
                 '<span class="dw-wf-s10-bar-title">Midtown Modernism, 1952–1977</span>' +
                 '<span class="dw-wf-s10-bar-sub">True height scale · 307 ft to 915 ft</span>' +
@@ -1665,7 +1672,7 @@
 
           /* Expanded Stationary Full Building 3D Card with Seamless 24h Timelapse */
           '<article class="dw-card dw-wf-expanded-card" data-s10-expanded hidden aria-label="Expanded building 3D inspector">' +
-            '<header class="dw-wf-expanded-header dw-card-ui" data-controls>' +
+            '<header class="dw-wf-expanded-header">' +
               '<button type="button" class="dw-wf-btn" data-exp-close>' +
                 iconSvg('arrow-left', 13) + '<span>Back to overview</span>' +
               '</button>' +
@@ -1680,7 +1687,7 @@
             '</header>' +
             '<div class="dw-wf-expanded-main">' +
               '<div class="dw-wf-expanded-stage" data-exp-stage data-no-deck-swipe data-no-tilt>' +
-                '<div class="dw-wf-expanded-top-ui dw-card-ui" data-controls>' +
+                '<div class="dw-wf-expanded-top-ui">' +
                   '<div class="dw-wf-floating-bar" data-exp-pass-host>' + buildPassSegHtml() + '</div>' +
                   '<div class="dw-wf-floating-bar" role="group" aria-label="Rotate building model">' +
                     '<button type="button" class="dw-wf-icon-btn" data-exp-rot="-30" aria-label="Rotate left">' + iconSvg('arrow-left', 14) + '</button>' +
@@ -1692,7 +1699,7 @@
                 '<div class="dw-wf-3d-vp" tabindex="0" role="application" data-exp-vp data-no-deck-swipe ' +
                   'aria-label="Interactive 3D architectural model. Drag or press Left and Right arrow keys to rotate."></div>' +
 
-                '<div class="dw-wf-timelapse-bar dw-card-ui" data-controls data-exp-timelapse data-no-deck-swipe>' +
+                '<div class="dw-wf-timelapse-bar" data-exp-timelapse data-no-deck-swipe>' +
                   '<label class="dw-wf-tl-label-group" for="dw-wf-s10-tl">' +
                     iconSvg('clock', 14) +
                     '<span class="dw-wf-tl-title">Time of day</span>' +
@@ -2139,6 +2146,8 @@
           unmounted = true;
           cancelAnimationFrame(autoRaf);
           if (ro) ro.disconnect();
+        },
+        onDispose: function () {
           Object.keys(cardControllers).forEach(function (k) {
             cardControllers[k].engine.destroy();
           });
